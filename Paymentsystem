@@ -1,0 +1,96 @@
+// Payment interface (abstraction)
+interface Payment {
+    void pay(double amount);
+}
+
+// Another interface to demonstrate multiple inheritance
+interface Refundable {
+    void refund(double amount);
+}
+
+// Credit Card payment implementation
+class CreditCardPayment implements Payment, Refundable {
+
+    @Override
+    public void pay(double amount) {
+        if (amount <= 0) {
+            System.out.println("[ERROR] Invalid payment amount for Credit Card.");
+            return;
+        }
+        System.out.println("[INFO] Processing Credit Card payment of $" + amount);
+    }
+
+    @Override
+    public void refund(double amount) {
+        System.out.println("[INFO] Refunding $" + amount + " to Credit Card.");
+    }
+}
+
+// UPI payment implementation
+class UPIPayment implements Payment {
+
+    @Override
+    public void pay(double amount) {
+        if (amount <= 0) {
+            System.out.println("[ERROR] Invalid payment amount for UPI.");
+            return;
+        }
+        System.out.println("[INFO] Processing UPI payment of $" + amount);
+    }
+}
+
+// Cash payment implementation
+class CashPayment implements Payment {
+
+    @Override
+    public void pay(double amount) {
+        if (amount <= 0) {
+            System.out.println("[ERROR] Invalid cash amount.");
+            return;
+        }
+        System.out.println("[INFO] Cash payment received: $" + amount);
+    }
+}
+
+// Payment processor using loose coupling
+class PaymentProcessor {
+    private Payment paymentMode;
+
+    // Dynamic switching of payment modes
+    public void setPaymentMode(Payment paymentMode) {
+        this.paymentMode = paymentMode;
+        System.out.println("[LOG] Payment mode switched to: "
+                + paymentMode.getClass().getSimpleName());
+    }
+
+    public void makePayment(double amount) {
+        if (paymentMode == null) {
+            System.out.println("[ERROR] No payment mode selected.");
+            return;
+        }
+        paymentMode.pay(amount);
+    }
+}
+
+// Main class
+public class PaymentSystem {
+    public static void main(String[] args) {
+
+        PaymentProcessor processor = new PaymentProcessor();
+
+        // Switch to Credit Card
+        processor.setPaymentMode(new CreditCardPayment());
+        processor.makePayment(1500);
+
+        // Switch to UPI
+        processor.setPaymentMode(new UPIPayment());
+        processor.makePayment(500);
+
+        // Invalid payment case
+        processor.makePayment(-100);
+
+        // Switch to Cash
+        processor.setPaymentMode(new CashPayment());
+        processor.makePayment(300);
+    }
+}
